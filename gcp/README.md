@@ -28,7 +28,7 @@
    - KEEPALIVE_SEC=240
 4. 部署完成后立即自动映射上面随机生成的 .cloud.run 二级子域名。
 5. 等待 10 秒让边缘路由生效，自动执行验收（若前几次遇到短暂 404，间隔 5 秒重试最多 3 次）：
-   - GET https://<映射的 .cloud.run 域名>/healthz -> 返回 HTTP 200 且内容为 ok
+   - GET https://<映射的 .cloud.run 域名>/health -> 返回 HTTP 200 且内容为 ok
    - GET https://<映射的 .cloud.run 域名>/<UUID>/sub?target=raw -> 返回 HTTP 200 且包含 ws 和 xhttp 两条链接
 6. 验收通过后直接输出最终结果清单：
    - 自定义 .cloud.run 地址与默认 Cloud Run 地址
@@ -76,8 +76,8 @@ WS 默认路径 `/?ed=2048`，XHTTP 默认路径 `/xhttp`，同时兼容 `packet
 | `XHTTP_PATH` | XHTTP 路径，默认 `/xhttp` |
 | `XHTTP_MODE` | 订阅里 XHTTP 节点的默认模式，默认 `auto` |
 | `SUB_HOST` | 订阅里写的域名，默认从请求头自动提取 |
-| `KEEPALIVE_SEC` | 内部定时请求 `/healthz` 保活的间隔秒数，默认 `240`（填 `0` 或 `no` 关闭） |
-| `KEEPALIVE_URL` | 手动指定保活请求地址，默认用 `https://<SUB_HOST 或首访域名>/healthz` |
+| `KEEPALIVE_SEC` | 内部定时请求 `/health` 保活的间隔秒数，默认 `240`（填 `0` 或 `no` 关闭） |
+| `KEEPALIVE_URL` | 手动指定保活请求地址，默认用 `https://<SUB_HOST 或首访域名>/health` |
 
 ## 测过什么
 
@@ -100,4 +100,4 @@ WS 默认路径 `/?ed=2048`，XHTTP 默认路径 `/xhttp`，同时兼容 `packet
 ## 已知限制与条款提醒
 
 - Google Cloud Starter Tier 附加条款第 4.4(c) 条明文禁止把 Starter Tier 用作开放代理、匿名网络网关或公开 VPN 隧道。请不要在免绑卡 Starter Tier 上长期跑代理节点，测试完及时删除服务。
-- Cloud Run 无流量时默认节流 CPU 并缩容到 0。内置保活默认每 240 秒请求一次自身公网 `/healthz`，但在请求结束后 CPU 被节流时不能保证每次都按时触发；一旦真保活成 24 小时常驻，也会超出 Cloud Run 每月 180,000 vCPU-秒免费额度（Starter Tier 也可能触及限额或条款 4.4(d)(iii)），不需要的话设 `KEEPALIVE_SEC=0` 关掉。
+- Cloud Run 无流量时默认节流 CPU 并缩容到 0。内置保活默认每 240 秒请求一次自身公网 `/health`（Google Frontend 会拦截 `/healthz` 返 404，所以不用 `/healthz`），但在请求结束后 CPU 被节流时不能保证每次都按时触发；一旦真保活成 24 小时常驻，也会超出 Cloud Run 每月 180,000 vCPU-秒免费额度（Starter Tier 也可能触及限额或条款 4.4(d)(iii)），不需要的话设 `KEEPALIVE_SEC=0` 关掉。

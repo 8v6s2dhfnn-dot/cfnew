@@ -10,7 +10,7 @@
 //   XHTTP_MODE    订阅里 XHTTP 节点的默认 mode，默认 auto（可选 packet-up / stream-up / stream-one）
 //   SUB_HOST      订阅里写的域名，默认从请求头自动提取
 //   KEEPALIVE_SEC 内部自请求保活间隔秒数，默认 240（填 0 或 no 关闭）
-//   KEEPALIVE_URL 自定义保活请求地址，默认 https://<SUB_HOST 或首访域名>/healthz
+//   KEEPALIVE_URL 自定义保活请求地址，默认 https://<SUB_HOST 或首访域名>/health
 const http = require('http');
 const https = require('https');
 const http2 = require('http2');
@@ -45,7 +45,7 @@ const KEEPALIVE_SEC = (KEEPALIVE_RAW === 'no' || KEEPALIVE_RAW === 'false' || KE
   ? 0
   : Math.max(1, Number(KEEPALIVE_RAW) || 240);
 const KEEPALIVE_URL_ENV = (process.env.KEEPALIVE_URL || '').trim();
-let keepaliveTarget = KEEPALIVE_URL_ENV || (process.env.SUB_HOST ? `https://${process.env.SUB_HOST.trim()}/healthz` : '');
+let keepaliveTarget = KEEPALIVE_URL_ENV || (process.env.SUB_HOST ? `https://${process.env.SUB_HOST.trim()}/health` : '');
 let keepaliveTimer = null;
 
 function pingKeepalive() {
@@ -64,7 +64,7 @@ function pingKeepalive() {
 function ensureKeepalive(host) {
   if (KEEPALIVE_SEC <= 0) return;
   if (!keepaliveTarget && host && !net.isIP(host) && host !== 'localhost') {
-    keepaliveTarget = `https://${host}/healthz`;
+    keepaliveTarget = `https://${host}/health`;
   }
   if (!keepaliveTarget || keepaliveTimer) return;
   keepaliveTimer = setInterval(pingKeepalive, KEEPALIVE_SEC * 1000);
@@ -711,7 +711,7 @@ function handleHttpRequest(req, res) {
     return;
   }
 
-  if (url.pathname === '/healthz') {
+  if (url.pathname === '/health') {
     res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' });
     res.end('ok');
     return;
