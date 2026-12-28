@@ -1,0 +1,17 @@
+{
+  "name": "cfnew-node-gcp",
+  "version": "1.0.0",
+  "license": "SEE LICENSE IN LICENSE",
+  "description": "Google Cloud Run 独立版：纯 Node.js 同时提供 VLESS-WS 与 VLESS-XHTTP（无优选）",
+  "main": "server.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
